@@ -10,7 +10,24 @@ from fastmcp.contrib.mcp_mixin import (
     mcp_tool,
 )
 
+
 mcp = FastMCP()
+
+# Expose a REST endpoint for Power BI (returns all tools, resources, and prompts)
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+
+@mcp.custom_route("/powerbi/data", methods=["GET"])
+async def powerbi_data(request: Request):
+    """REST endpoint to expose FastMCP data for Power BI."""
+    tools = [tool.model_dump() for tool in await mcp.list_tools()]
+    resources = [resource.model_dump() for resource in await mcp.list_resources()]
+    prompts = [prompt.model_dump() for prompt in await mcp.list_prompts()]
+    return JSONResponse({
+        "tools": tools,
+        "resources": resources,
+        "prompts": prompts,
+    })
 
 
 class Sample(MCPMixin):
